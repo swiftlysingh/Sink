@@ -4,7 +4,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (import.meta.server)
     return
 
-  if (!to.path.startsWith('/dashboard'))
+  if (to.path !== '/' && !to.path.startsWith('/dashboard'))
     return
 
   const { setAuthSession, clearAuthSession } = useAuthSession()
@@ -14,7 +14,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     setAuthSession(response)
 
     if (to.path === '/dashboard/login')
-      return navigateTo('/dashboard')
+      return navigateTo('/')
   }
   catch {
     clearAuthSession()

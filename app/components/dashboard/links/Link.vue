@@ -68,9 +68,8 @@ const counterErrorIds = inject(LINKS_COUNTER_ERROR_IDS_KEY)
 const retryCounters = inject(RETRY_LINK_COUNTERS_KEY)
 const countersError = computed(() => counterErrorIds?.value.has(props.link.id) ?? false)
 
-const requestUrl = useRequestURL()
-const host = requestUrl.host
-const origin = requestUrl.origin
+const origin = useShortLinkOrigin()
+const host = new URL(origin).host
 
 function getLinkHost(url: string): string | undefined {
   const { host } = parseURL(url)

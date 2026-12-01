@@ -121,7 +121,7 @@ export function useDashboardLinksRouteState() {
   const route = useRoute()
   const router = useRouter()
   const store = useDashboardLinksStore()
-  const routePath = '/dashboard/links'
+  const routePath = '/'
   let applyingRoute = false
 
   function currentQuery() {

@@ -104,6 +104,11 @@ export default eventHandler(async (event) => {
       const deviceRedirectUrl = getDeviceRedirectUrl(userAgent, link)
       const finalTargetUrl = deviceRedirectUrl ?? targetUrl
 
+      // These destinations can be embedded in HTML on the public portfolio origin.
+      if (!['http:', 'https:'].includes(new URL(finalTargetUrl).protocol)) {
+        throw createError({ status: 400, statusText: 'Destination must use HTTP or HTTPS' })
+      }
+
       // Reverse proxying is opt-in per link AND requires the instance flag
       // (NUXT_PUBLIC_LINK_PROXY_ENABLED). With the flag off, stored proxy links
       // keep their data and degrade to plain redirects.
@@ -196,7 +201,7 @@ export default eventHandler(async (event) => {
       }
       // Link previews use the configured OG metadata even for proxied links.
       if (isSocialBot(userAgent) && hasOgConfig(link)) {
-        const baseUrl = `${getRequestProtocol(event)}://${getRequestHost(event)}`
+        const baseUrl = new URL(buildShortLink(event, link.slug)).origin
         const html = generateOgHtml(link, targetUrl, baseUrl)
         setHeader(event, 'Content-Type', 'text/html; charset=utf-8')
         return html
@@ -210,7 +215,7 @@ export default eventHandler(async (event) => {
       }
 
       if (link.cloaking) {
-        const baseUrl = `${getRequestProtocol(event)}://${getRequestHost(event)}`
+        const baseUrl = new URL(buildShortLink(event, link.slug)).origin
         const html = generateCloakingHtml(link, targetUrl, baseUrl)
         setHeader(event, 'Content-Type', 'text/html; charset=utf-8')
         setHeader(event, 'Cache-Control', 'no-store, private')
