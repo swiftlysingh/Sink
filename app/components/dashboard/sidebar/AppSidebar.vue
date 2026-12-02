@@ -12,7 +12,7 @@ const { isActive } = useDashboardRoute()
 const platformItems = computed<NavItem[]>(() => [
   {
     title: 'nav.links',
-    url: '/dashboard/links',
+    url: '/',
     icon: DASHBOARD_ROUTES.links.icon,
     isActive: isActive('links'),
   },

@@ -10,6 +10,11 @@ export default defineAppConfig({
   previewTTL: 300, // 5 minutes
   slugRegex: /^[a-z0-9]+(?:-[a-z0-9]+)*$/i,
   reserveSlug: [
+    '404',
+    'admin',
+    'api',
     'dashboard',
+    'links',
+    'resume',
   ],
 })

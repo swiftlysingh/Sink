@@ -230,6 +230,28 @@ describe('cloudflare Access CSRF protection', () => {
       requestOrigin: 'https://sink.example.com',
     })).toBe(false)
   })
+
+  it('accepts a verified service write with an Access cookie and no origin', () => {
+    expect(isCloudflareAccessRequestSafe({
+      method: 'POST',
+      identityKind: 'service',
+      hasAccessCookie: true,
+      requestOrigin: 'https://sink.example.com',
+    })).toBe(true)
+  })
+
+  it.each([
+    { origin: 'https://attacker.example.com' },
+    { secFetchSite: 'cross-site' },
+  ])('rejects cross-origin service requests: %o', (headers) => {
+    expect(isCloudflareAccessRequestSafe({
+      method: 'POST',
+      identityKind: 'service',
+      hasAccessCookie: true,
+      requestOrigin: 'https://sink.example.com',
+      ...headers,
+    })).toBe(false)
+  })
 })
 
 describe('cloudflare Access request authentication', () => {

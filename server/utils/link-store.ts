@@ -3,6 +3,7 @@ import type { Link } from '#shared/schemas/link'
 import type { LinkSearchItem } from '#shared/types/link'
 import type { ExpectedLinkVersion, LinkFilterOptions, ListLinksOptions, ListLinksResult, SearchLinksOptions } from '../services/link-store/d1'
 import { getRequestHost, getRequestProtocol } from 'h3'
+import { resolveShortLinkOrigin } from '../../shared/utils/short-link'
 import {
   d1CountLinks,
   d1CreateLink,
@@ -28,7 +29,11 @@ export function normalizeSlug(event: H3Event, slug: string): string {
 }
 
 export function buildShortLink(event: H3Event, slug: string): string {
-  return `${getRequestProtocol(event)}://${getRequestHost(event)}/${slug}`
+  const origin = resolveShortLinkOrigin(
+    useRuntimeConfig(event).public.shortLinkOrigin,
+    `${getRequestProtocol(event)}://${getRequestHost(event)}`,
+  )
+  return `${origin}/${slug}`
 }
 
 async function writeThroughCache(event: H3Event, link: Link, effectiveExpiresAt?: number | null): Promise<void> {

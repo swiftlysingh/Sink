@@ -11,7 +11,7 @@ export interface DashboardRouteConfig {
 
 export const DASHBOARD_ROUTES = {
   links: {
-    paths: ['/dashboard/links'],
+    paths: ['/'],
     titleKey: 'nav.links',
     icon: Link,
   },

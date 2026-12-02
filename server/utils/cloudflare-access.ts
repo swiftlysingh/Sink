@@ -129,8 +129,9 @@ export function isCloudflareAccessConfigured(teamDomain: string, audience: strin
   return !!teamDomain.trim() && !!audience.trim()
 }
 
-export function isCloudflareAccessRequestAllowed(event: H3Event): boolean {
+export function isCloudflareAccessRequestAllowed(event: H3Event, identityKind: CloudflareAccessIdentity['kind']): boolean {
   return isCloudflareAccessRequestSafe({
+    identityKind,
     method: event.method,
     hasAccessCookie: !!getCookie(event, 'CF_Authorization'),
     origin: getHeader(event, 'Origin'),
@@ -140,6 +141,7 @@ export function isCloudflareAccessRequestAllowed(event: H3Event): boolean {
 }
 
 interface CloudflareAccessRequest {
+  identityKind?: CloudflareAccessIdentity['kind']
   method: string
   hasAccessCookie?: boolean
   origin?: string
@@ -157,5 +159,6 @@ export function isCloudflareAccessRequestSafe(request: CloudflareAccessRequest):
   if (request.origin)
     return request.origin === request.requestOrigin
 
-  return !request.hasAccessCookie
+  // Access can inject its cookie for clients authenticated with service credentials.
+  return request.identityKind === 'service' || !request.hasAccessCookie
 }

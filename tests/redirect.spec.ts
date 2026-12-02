@@ -59,6 +59,24 @@ async function createProxyLink(url: string, extra: Record<string, unknown> = {})
 }
 
 describe('/', () => {
+  it.each([
+    { url: 'javascript:alert(1)', cloaking: true },
+    { url: 'https://example.com', geo: { US: 'data:text/html,<script>alert(1)</script>' } },
+    { url: 'https://example.com', apple: 'javascript:alert(1)', userAgent: 'iPhone' },
+    { url: 'https://example.com', google: 'javascript:alert(1)', userAgent: 'Android' },
+  ])('rejects active URL schemes before rendering or redirecting: %j', async ({ userAgent, ...fields }) => {
+    const slug = `active-url-${crypto.randomUUID()}`
+    createdSlugs.push(slug)
+    const created = await postJson('/api/link/create', { ...fields, slug, unsafe: false })
+    expect(created.status).toBe(201)
+    const response = await fetch(`/${slug}`, {
+      redirect: 'manual',
+      headers: { 'User-Agent': userAgent ?? 'Mozilla/5.0' },
+      cf: { country: 'US' },
+    } as CfRequestInit)
+    expect(response.status).toBe(400)
+  })
+
   it('redirects CriOS user agent to apple URL', async () => {
     const slug = `crios-apple-${crypto.randomUUID()}`
     const apple = 'https://apps.apple.com/app/sink-test'

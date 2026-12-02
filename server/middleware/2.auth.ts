@@ -14,7 +14,7 @@ export default eventHandler(async (event) => {
 
   const accessIdentity = await verifyCloudflareAccess(event)
   if (accessIdentity) {
-    if (isCloudflareAccessRequestAllowed(event)) {
+    if (isCloudflareAccessRequestAllowed(event, accessIdentity.kind)) {
       Object.assign(
         event.context,
         mapCloudflareAccessIdentity(accessIdentity, getRequestURL(event).hostname),

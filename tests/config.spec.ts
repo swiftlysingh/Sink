@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { deleteStoredLinks, fetch, postJson, setLinkStoreD1Mode } from './utils'
+import { deleteStoredLinks, fetch, fetchWithAuth, postJson, setLinkStoreD1Mode } from './utils'
 
 const createdSlugs: string[] = []
 
@@ -11,10 +11,37 @@ beforeAll(async () => {
 afterEach(async () => {
   env.NUXT_PUBLIC_LINK_PROXY_ENABLED = 'false'
   env.NUXT_PUBLIC_HOME_URL = ''
+  env.NUXT_PUBLIC_SHORT_LINK_ORIGIN = ''
   await deleteStoredLinks(createdSlugs.splice(0))
 })
 
 describe('public runtime config overrides', () => {
+  it('returns the public shortlink origin from REST and MCP', async () => {
+    env.NUXT_PUBLIC_SHORT_LINK_ORIGIN = 'https://swifti.ng'
+    const slug = `public-origin-${crypto.randomUUID()}`
+    createdSlugs.push(slug)
+    const response = await postJson('/api/link/create', { url: 'https://example.com', slug })
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ shortLink: `https://swifti.ng/${slug}` })
+
+    const mcp = await fetchWithAuth('/api/mcp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, text/event-stream',
+        'Mcp-Protocol-Version': '2025-11-25',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'upsert_link', arguments: { url: 'https://example.com', slug } },
+      }),
+    })
+    expect(mcp.status).toBe(200)
+    expect(await mcp.text()).toContain(`https://swifti.ng/${slug}`)
+  })
+
   it('keeps the homepage and stores the proxy flag by default', async () => {
     env.NUXT_PUBLIC_LINK_PROXY_ENABLED = 'false'
     env.NUXT_PUBLIC_HOME_URL = ''

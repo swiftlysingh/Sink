@@ -46,12 +46,16 @@ export default defineNuxtConfig({
       kvBatchLimit: '50',
       maxUrlLength: '16384',
       homeURL: process.env.NUXT_HOME_URL || '',
+      shortLinkOrigin: '',
       linkProxyEnabled: false,
     },
   },
   routeRules: {
     '/dashboard': {
-      redirect: '/dashboard/links',
+      redirect: '/',
+    },
+    '/dashboard/links': {
+      redirect: '/',
     },
     '/api/**': {
       cors: process.env.NUXT_API_CORS === 'true',
