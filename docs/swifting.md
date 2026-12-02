@@ -29,6 +29,8 @@ NUXT_CF_ACCESS_AUD=YOUR-APPLICATION-AUDIENCE
 
 Store `NUXT_SITE_TOKEN` as a strong encrypted secret. Enable built-in analytics with the `ANALYTICS` binding, the Cloudflare account ID, and an encrypted API token restricted to Account Analytics Read for that account. R2 backups are optional; keep portable exports if R2 is not configured.
 
+Cloudflare requires account-level Analytics Engine activation before accepting its binding. Until activated, remove `analytics_engine_datasets` from the generated deployment configuration and leave `NUXT_CF_ACCOUNT_ID` and `NUXT_CF_API_TOKEN` unset. Links still work; clicks are not recorded during that period.
+
 The Worker configuration uses the name `swifting-links`, attaches `links.swifti.ng`, and disables `workers.dev` and preview URLs. Deployment also applies remote D1 migrations. Review the generated deployment configuration before running `pnpm deploy:worker`.
 
 ## Cloudflare Access
